@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoolDrip | Outfit Finder</title>
+    <meta name="description" content="Personalized outfit recommendations for your unique style.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        poppins: ['Poppins', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/css">
+        body {
+            background-color: #09090b; /* zinc-950 */
+            color: #f4f4f5; /* zinc-100 */
+            -webkit-font-smoothing: antialiased;
+        }
+        .selection-style::selection {
+            background-color: white;
+            color: black;
+        }
+        /* Custom scrollbar for better UX */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+        /* Animation Classes */
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        /* Offcanvas Logic */
+        #offcanvas-menu {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .menu-open #offcanvas-menu {
+            transform: translateX(0) !important;
+        }
+        .menu-open #backdrop {
+            display: block;
+        }
+    </style>
+</head>
+<body class="selection-style font-sans">
+
+    <!-- Backdrop -->
+    <div id="backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden" onclick="toggleMenu(false)"></div>
+
+    <!-- Offcanvas Mobile Menu -->
+    <aside id="offcanvas-menu" class="fixed top-0 left-0 bottom-0 w-[280px] bg-zinc-900 border-r border-zinc-800 z-[60] -translate-x-full lg:hidden p-6 flex flex-col">
+        <div class="flex items-center justify-between mb-10">
+            <span class="text-2xl font-bold tracking-tighter font-poppins text-white uppercase">
+                COOL<span class="text-zinc-500">DRIP</span>
+            </span>
+            <button onclick="toggleMenu(false)" class="p-2 hover:bg-zinc-800 rounded-full transition-colors text-zinc-400">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <nav class="flex flex-col gap-2">
+            <a href="#" onclick="toggleMenu(false)" class="flex items-center gap-4 p-3 text-zinc-400 hover:text-white hover:bg-zinc-800/50 rounded-xl transition-all group">
+                <i data-lucide="home" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                <span class="font-medium">Home</span>
+            </a>
+            <a href="#form" onclick="toggleMenu(false)" class="flex items-center gap-4 p-3 text-zinc-400 hover:text-white hover:bg-zinc-800/50 rounded-xl transition-all group">
+                <i data-lucide="shirt" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                <span class="font-medium">Find My Outfit</span>
+            </a>
+            <a href="#" onclick="toggleMenu(false)" class="flex items-center gap-4 p-3 text-zinc-400 hover:text-white hover:bg-zinc-800/50 rounded-xl transition-all group">
+                <i data-lucide="layout-grid" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                <span class="font-medium">Categories</span>
+            </a>
+            <a href="#" onclick="toggleMenu(false)" class="flex items-center gap-4 p-3 text-zinc-400 hover:text-white hover:bg-zinc-800/50 rounded-xl transition-all group">
+                <i data-lucide="info" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                <span class="font-medium">About</span>
+            </a>
+        </nav>
+
+        <div class="mt-auto pt-6 border-t border-zinc-800">
+            <p class="text-xs text-zinc-500 text-center">
+                © 2026 CoolDrip Fashion Tech
+            </p>
+        </div>
+    </aside>
+
+    <!-- Navbar -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-500 py-6">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="relative flex items-center justify-between">
+                <!-- Mobile Toggle -->
+                <div class="flex lg:hidden">
+                    <button onclick="toggleMenu(true)" class="p-2 -ml-2 hover:bg-zinc-900 rounded-full transition-colors">
+                        <i data-lucide="menu" class="w-[22px] h-[22px]"></i>
+                    </button>
+                </div>
+
+                <!-- Logo -->
+                <div class="absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0">
+                    <a href="#" class="text-xl md:text-2xl font-bold tracking-[0.2em] font-poppins uppercase">
+                        COOL<span class="text-zinc-600">DRIP</span>
+                    </a>
+                </div>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-10">
+                    <a href="#" class="text-[11px] uppercase tracking-[0.2em] font-medium text-zinc-500 hover:text-white transition-all">Home</a>
+                    <a href="#form" class="text-[11px] uppercase tracking-[0.2em] font-medium text-zinc-500 hover:text-white transition-all">Find My Outfit</a>
+                    <a href="#" class="text-[11px] uppercase tracking-[0.2em] font-medium text-zinc-500 hover:text-white transition-all">Categories</a>
+                    <a href="#" class="text-[11px] uppercase tracking-[0.2em] font-medium text-zinc-500 hover:text-white transition-all">About</a>
+                </nav>
+
+                <!-- Actions -->
+                <div class="flex items-center gap-1 md:gap-4">
+                    <div id="desktop-search" class="hidden md:block overflow-hidden transition-all duration-300 w-0 opacity-0">
+                        <input type="text" placeholder="SEARCH COLLECTION..." class="bg-transparent border-b border-zinc-800 py-1 text-[10px] tracking-widest uppercase focus:outline-none focus:border-white w-48">
+                    </div>
+                    <button onclick="toggleSearch()" class="p-2 hover:bg-zinc-900 rounded-full transition-colors">
+                        <i id="search-icon" data-lucide="search" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search Overlay -->
+            <div id="mobile-search" class="hidden overflow-hidden pt-4 md:hidden">
+                <input type="text" placeholder="SEARCH STYLE..." class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-xs tracking-widest uppercase focus:outline-none">
+            </div>
+        </div>
+
+        <!-- Mobile Breadcrumb -->
+        <div class="lg:hidden border-t border-zinc-900/50 mt-3 py-2 bg-zinc-950/50">
+            <div class="container mx-auto px-4">
+                <div class="flex items-center text-[9px] font-bold text-zinc-600 tracking-[0.3em] uppercase">
+                    <span>Home</span>
+                    <i data-lucide="chevron-right" class="w-[10px] h-[10px] mx-2 opacity-30"></i>
+                    <span class="text-zinc-400">Outfit Finder</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="min-h-screen">
+        <!-- Hero Section -->
+        <section class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-96 bg-zinc-800/20 blur-[120px] rounded-full -z-10"></div>
+            
+            <div class="container mx-auto px-4 text-center">
+                <div class="fade-in-up inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-400 mb-6">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-zinc-100"></i>
+                    <span>New AI-Powered Recommendations</span>
+                </div>
+
+                <h1 class="fade-in-up delay-1 text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight font-poppins mb-6 leading-[1.1]">
+                    Find Your <br />
+                    <span class="text-zinc-500 italic">Perfect Drip</span>
+                </h1>
+
+                <p class="fade-in-up delay-2 max-w-xl mx-auto text-zinc-400 text-lg md:text-xl mb-10">
+                    Personalized outfits curated for your unique body type, budget, and lifestyle. Stop guessing, start styling.
+                </p>
+
+                <div class="fade-in-up delay-3 flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="#form" class="group relative px-8 py-4 bg-white text-black font-semibold rounded-full overflow-hidden transition-all hover:scale-105 active:scale-95 flex items-center gap-2">
+                        Start Now <i data-lucide="arrow-right" class="w-[18px] h-[18px] group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                    <button class="px-8 py-4 bg-zinc-900 text-white font-semibold rounded-full border border-zinc-800 hover:bg-zinc-800 transition-all">
+                        View Gallery
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Form Section -->
+        <section id="form" class="py-24 bg-zinc-950">
+            <div class="container mx-auto px-4 max-w-4xl">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold font-poppins mb-4">Outfit Finder</h2>
+                    <p class="text-zinc-500">Tell us about yourself to get the best recommendations.</p>
+                </div>
+
+                <form id="outfit-form" class="space-y-8">
+                    <!-- Personal Details -->
+                    <div class="bg-zinc-900/30 border border-zinc-800/50 rounded-3xl p-6 md:p-8 backdrop-blur-sm">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="p-2 bg-zinc-800 rounded-lg">
+                                <i data-lucide="user" class="w-5 h-5 text-zinc-100"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold">Personal Details</h3>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-400 mb-2">Height (cm)</label>
+                                <input type="number" placeholder="e.g. 175" class="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-white/10 focus:border-zinc-600 transition-all" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-400 mb-2">Weight (kg)</label>
+                                <input type="number" placeholder="e.g. 70" class="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-white/10 focus:border-zinc-600 transition-all" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-400 mb-2">Gender</label>
+                                <select class="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-white/10 focus:border-zinc-600 transition-all">
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="unisex">Unisex / Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Budget & Fit -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="bg-zinc-900/30 border border-zinc-800/50 rounded-3xl p-6 md:p-8">
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="p-2 bg-zinc-800 rounded-lg">
+                                    <i data-lucide="wallet" class="w-5 h-5 text-zinc-100"></i>
+                                </div>
+                                <h3 class="text-xl font-semibold">Budget</h3>
+                            </div>
+                            <div class="space-y-3" id="budget-options">
+                                <label class="flex items-center justify-between p-4 rounded-xl border border-white/20 bg-white/5 cursor-pointer transition-all">
+                                    <span class="text-sm font-medium">Under ₹500</span>
+                                    <input type="radio" name="budget" value="under-500" class="accent-white" checked>
+                                </label>
+                                <label class="flex items-center justify-between p-4 rounded-xl border border-zinc-800 bg-transparent cursor-pointer transition-all hover:border-zinc-700">
+                                    <span class="text-sm font-medium">₹500 – ₹3000</span>
+                                    <input type="radio" name="budget" value="500-3000" class="accent-white">
+                                </label>
+                                <label class="flex items-center justify-between p-4 rounded-xl border border-zinc-800 bg-transparent cursor-pointer transition-all hover:border-zinc-700">
+                                    <span class="text-sm font-medium">Above ₹3000 (Premium)</span>
+                                    <input type="radio" name="budget" value="above-3000" class="accent-white">
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="bg-zinc-900/30 border border-zinc-800/50 rounded-3xl p-6 md:p-8">
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="p-2 bg-zinc-800 rounded-lg">
+                                    <i data-lucide="maximize-2" class="w-5 h-5 text-zinc-100"></i>
+                                </div>
+                                <h3 class="text-xl font-semibold">Fit Preference</h3>
+                            </div>
+                            <div class="grid grid-cols-1 gap-3" id="fit-options">
+                                <button type="button" data-fit="slim" class="fit-btn p-4 rounded-xl border border-zinc-800 text-zinc-400 bg-transparent text-sm font-medium transition-all text-left flex items-center justify-between hover:border-zinc-700">
+                                    Slim Fit
+                                </button>
+                                <button type="button" data-fit="regular" class="fit-btn p-4 rounded-xl border border-white bg-white text-black text-sm font-medium transition-all text-left flex items-center justify-between">
+                                    Regular Fit
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" data-fit="oversized" class="fit-btn p-4 rounded-xl border border-zinc-800 text-zinc-400 bg-transparent text-sm font-medium transition-all text-left flex items-center justify-between hover:border-zinc-700">
+                                    Oversized
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Style & Lifestyle -->
+                    <div class="bg-zinc-900/30 border border-zinc-800/50 rounded-3xl p-6 md:p-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div>
+                                <div class="flex items-center gap-3 mb-6">
+                                    <div class="p-2 bg-zinc-800 rounded-lg">
+                                        <i data-lucide="palette" class="w-5 h-5 text-zinc-100"></i>
+                                    </div>
+                                    <h3 class="text-xl font-semibold">Style Type</h3>
+                                </div>
+                                <select class="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-white/10 focus:border-zinc-600">
+                                    <option value="casual">Casual</option>
+                                    <option value="streetwear" selected>Streetwear</option>
+                                    <option value="formal">Formal</option>
+                                    <option value="minimal">Minimal</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <div class="flex items-center gap-3 mb-6">
+                                    <div class="p-2 bg-zinc-800 rounded-lg">
+                                        <i data-lucide="briefcase" class="w-5 h-5 text-zinc-100"></i>
+                                    </div>
+                                    <h3 class="text-xl font-semibold">Lifestyle</h3>
+                                </div>
+                                <select class="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-white/10 focus:border-zinc-600">
+                                    <option value="student" selected>Student</option>
+                                    <option value="working">Working Professional</option>
+                                    <option value="gym">Gym / Active</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Details -->
+                    <div class="bg-zinc-900/30 border border-zinc-800/50 rounded-3xl p-6 md:p-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="flex items-center gap-2 text-sm font-medium text-zinc-400 mb-2">
+                                    <i data-lucide="map-pin" class="w-4 h-4"></i> Location
+                                </label>
+                                <input type="text" placeholder="City, Country" class="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-white/10 focus:border-zinc-600">
+                            </div>
+                            <div>
+                                <label class="flex items-center gap-2 text-sm font-medium text-zinc-400 mb-2">
+                                    <i data-lucide="ruler" class="w-4 h-4"></i> Measurements (Optional)
+                                </label>
+                                <input type="text" placeholder="Chest, Waist, Hips..." class="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl px-4 py-3 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-white/10 focus:border-zinc-600">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-4">
+                        <button type="submit" id="submit-btn" class="w-full py-5 bg-white text-black font-bold rounded-2xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 text-lg shadow-[0_0_40px_rgba(255,255,255,0.1)]">
+                            <span id="btn-text">Get My Recommendations</span>
+                            <div id="btn-loader" class="hidden">
+                                <svg class="animate-spin h-6 w-6 text-black" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                            </div>
+                        </button>
+                        <p class="text-center text-zinc-600 text-xs mt-4 uppercase tracking-widest">
+                            By clicking, you will be redirected to our exclusive Telegram channel.
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-zinc-900 bg-zinc-950">
+        <div class="container mx-auto px-4 text-center">
+            <div class="text-xl font-bold tracking-tighter font-poppins mb-4 uppercase">
+                COOL<span class="text-zinc-500">DRIP</span>
+            </div>
+            <p class="text-zinc-500 text-sm mb-8">
+                The ultimate fashion-tech companion for the modern generation.
+            </p>
+            <div class="flex justify-center gap-6 mb-8">
+                <a href="#" class="text-zinc-400 hover:text-white transition-colors text-sm">Instagram</a>
+                <a href="#" class="text-zinc-400 hover:text-white transition-colors text-sm">Twitter</a>
+                <a href="#" class="text-zinc-400 hover:text-white transition-colors text-sm">Telegram</a>
+                <a href="#" class="text-zinc-400 hover:text-white transition-colors text-sm">Discord</a>
+            </div>
+            <p class="text-zinc-700 text-[10px] uppercase tracking-widest">
+                © 2026 CoolDrip. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Lucide Icons Library -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                nav.classList.add('bg-zinc-950/90', 'backdrop-blur-xl', 'border-b', 'border-zinc-900', 'py-3');
+                nav.classList.remove('bg-transparent', 'py-6');
+            } else {
+                nav.classList.remove('bg-zinc-950/90', 'backdrop-blur-xl', 'border-b', 'border-zinc-900', 'py-3');
+                nav.classList.add('bg-transparent', 'py-6');
+            }
+        });
+
+        // Mobile Menu Toggle
+        function toggleMenu(isOpen) {
+            if (isOpen) {
+                document.body.classList.add('menu-open', 'overflow-hidden');
+            } else {
+                document.body.classList.remove('menu-open', 'overflow-hidden');
+            }
+        }
+
+        // Search Toggle Logic
+        let searchOpen = false;
+        function toggleSearch() {
+            searchOpen = !searchOpen;
+            const desktopSearch = document.getElementById('desktop-search');
+            const mobileSearch = document.getElementById('mobile-search');
+            const icon = document.getElementById('search-icon');
+
+            if (searchOpen) {
+                desktopSearch.style.width = '200px';
+                desktopSearch.style.opacity = '1';
+                mobileSearch.classList.remove('hidden');
+                icon.setAttribute('data-lucide', 'x');
+            } else {
+                desktopSearch.style.width = '0';
+                desktopSearch.style.opacity = '0';
+                mobileSearch.classList.add('hidden');
+                icon.setAttribute('data-lucide', 'search');
+            }
+            lucide.createIcons(); // Refresh icons
+        }
+
+        // Budget Radio Styling Logic
+        const budgetLabels = document.querySelectorAll('#budget-options label');
+        budgetLabels.forEach(label => {
+            const input = label.querySelector('input');
+            input.addEventListener('change', () => {
+                budgetLabels.forEach(l => {
+                    l.classList.remove('border-white/20', 'bg-white/5');
+                    l.classList.add('border-zinc-800', 'bg-transparent');
+                });
+                if (input.checked) {
+                    label.classList.add('border-white/20', 'bg-white/5');
+                    label.classList.remove('border-zinc-800', 'bg-transparent');
+                }
+            });
+        });
+
+        // Fit Selection Logic
+        const fitBtns = document.querySelectorAll('.fit-btn');
+        fitBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                fitBtns.forEach(b => {
+                    b.classList.remove('border-white', 'bg-white', 'text-black');
+                    b.classList.add('border-zinc-800', 'text-zinc-400', 'bg-transparent');
+                    const icon = b.querySelector('i');
+                    if(icon) icon.remove();
+                });
+                btn.classList.add('border-white', 'bg-white', 'text-black');
+                btn.classList.remove('border-zinc-800', 'text-zinc-400', 'bg-transparent');
+                
+                const checkIcon = document.createElement('i');
+                checkIcon.setAttribute('data-lucide', 'check-circle-2');
+                checkIcon.classList.add('w-4', 'h-4');
+                btn.appendChild(checkIcon);
+                lucide.createIcons();
+            });
+        });
+
+        // Form Submit Logic
+        document.getElementById('outfit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            const text = document.getElementById('btn-text');
+            const loader = document.getElementById('btn-loader');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-70', 'cursor-not-allowed');
+            text.innerText = 'Analyzing Your Style...';
+            loader.classList.remove('hidden');
+
+            // Fake delay to match the Next.js functionality
+            setTimeout(() => {
+                window.location.href = 'https://t.me/coooldrip';
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
